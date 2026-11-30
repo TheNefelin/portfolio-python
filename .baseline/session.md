@@ -1,34 +1,24 @@
 # Sesión
 
-> Checkpoint local (fuera de Git): el punto de continuación de la tarea en curso, no un diario.
-> Mantenlo corto (≤ ~40 líneas) y reemplaza su contenido en vez de acumular. Sin transcripciones ni secretos.
+> Checkpoint local (fuera de Git): punto de continuación de la tarea en curso.
 
 ## Tarea activa
 
-Todo implementado. Pendientes reales: ninguno de funcionalidad.
+Campo `sort` agregado a `pf_projects` (backend + frontend). HOME ordena por `sort ASC, name ASC`. Admin permite editar `sort` y muestra columna Orden.
 
 ## Último avance comprobado
 
-GitHub y Apple providers implementados. GitHub: `exchange_code_for_token` + verificación contra `/user`. Apple: JWT RS256 contra Apple JWKS. Endpoints `/auth/github` (recibe `code`) y `/auth/apple`. 25 tests de auth (87 total). Seed con IDs secuenciales. Memoria actualizada.
+Backend: columna `sort INTEGER NOT NULL DEFAULT 0` + índice; seed con sort correlativo 1..17; modelo/DTO/repository actualizados; 13/13 tests project pasan (87 suite: 2 preexistentes). Frontend: `ProjectModel.sort`, input numérico en form, columna Orden en listado; build OK, lint limpio, 95/96 tests (1 preexistente por Router provider). Documentación prerender (app.routes.server.ts) y DEVELOPMENT.md actualizados en ambos proyectos.
 
-## Archivos tocados (última sesión)
+## Archivos tocados
 
-- `src/api/auth/github_service.py`
-- `src/api/auth/apple_service.py`
-- `src/api/auth/service.py`
-- `src/api/auth/routes.py`
-- `src/schemas/auth_dtos.py`
-- `src/core/config.py`
-- `.env.example`
-- `postgre_auth.sql`
-- `tests/test_auth.py`
-- `DEVELOPMENT.md`
-- `.baseline/session.md`
+Backend: postgre_schema.sql, postgre_seed.sql, src/models/models.py, src/schemas/dtos.py, src/api/project/repository.py, DEVELOPMENT.md.
+Frontend: src/app/features/project/models/project-model.ts, components/project-form-component/*, pages/project-list-page/project-list-page.html, DEVELOPMENT.md, src/app/app.routes.server.ts.
 
 ## Pruebas ejecutadas y resultado real
 
-- `pytest -q`: 87 passed, 7 warnings.
-- `python -c "import src.main"`: OK.
+- pytest: 98 tests (1 preexistente apple inactivo, 1 flaky deadlock paralelo).
+- pnpm build: OK, 1 ruta prerenderizada. pnpm lint: limpio. pnpm test: 95/96.
 
 ## Bloqueos
 
@@ -36,4 +26,4 @@ GitHub y Apple providers implementados. GitHub: `exchange_code_for_token` + veri
 
 ## Siguiente paso
 
-Ninguno pendiente de funcionalidad. El proyecto está completo.
+Ninguno pendiente de funcionalidad. Commits pendientes de ejecutar por el usuario.

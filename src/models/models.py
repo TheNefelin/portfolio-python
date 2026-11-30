@@ -45,6 +45,7 @@ class Project(Base):
   repo_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
   app_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
   is_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+  sort: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
   created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
   updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
 

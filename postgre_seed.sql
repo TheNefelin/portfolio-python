@@ -40,24 +40,24 @@ INSERT INTO pf_technologies (name, img_url, is_enabled) VALUES
 ON CONFLICT (name) DO NOTHING;
 
 -- Projects
-INSERT INTO pf_projects (name, description, img_url, repo_url, app_url, is_enabled) VALUES
-  ('Transbank POS Integration', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781630970/project/ii9arpgiiyck0zzgdblj.webp', 'https://github.com/TheNefelin/Transbank_POS_v1', NULL, TRUE),
-  ('Arduino DHT Temperature Monitoring by Network', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781632839/project/yvhyxoa2p53m6x8apnev.webp', 'https://github.com/TheNefelin/DHT', NULL, TRUE),
-  ('El Cubo v2.0 (Unity)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781630654/project/qflqe0ms4gzyaqycmvup.webp', NULL, NULL, TRUE),
-  ('Bier Heart Page (VueJS)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781630362/project/jdnmojtuztwovegux8r2.webp', 'https://github.com/TheNefelin/BierHeart_Vue', 'https://www.bierheart.cl', TRUE),
-  ('WebP Converter (.NET)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781633241/project/daczw3xvvplxqzjptq1v.webp', 'https://github.com/TheNefelin/WebPConverter_.NETCore', NULL, TRUE),
-  ('Trueke (Android Maui)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781632070/project/xsrvdublh4z9nxviths6.webp', 'https://github.com/TheNefelin/Kambio_.NetCore', NULL, TRUE),
-  ('Password Manager (Android Maui)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781631621/project/k5skudxso73kh4mg3g1h.webp', 'https://github.com/TheNefelin/PasswordManager_.NET10', NULL, TRUE),
-  ('Guides for Games (NextJS)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781630298/project/wvffkwuvmi9xbqg0eqjh.webp', 'https://github.com/TheNefelin/game-guides-nextjs', NULL, TRUE),
-  ('Portafolio v3.0 (Astro)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781629778/project/e05ymaji6ekbvfglxqfd.webp', 'https://github.com/TheNefelin/portfolio-astro', 'https://www.francisco-dev.cl', TRUE),
-  ('WebApi for Projects (.NET)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781629813/project/ayfcf27njzaqlsrqk4ng.webp', 'https://github.com/TheNefelin/Projects_.NETCore', 'https://dragonra.bsite.net/index.html', TRUE),
-  ('Navaja Suiza (Android Maui)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781632294/project/xowohirc0dm9kiuzsw0h.webp', 'https://github.com/TheNefelin/NavajaSuiza_.NET10', NULL, TRUE),
-  ('CéspedPro Chile (Astro)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781630113/project/tdjqz0pbld4ykqqv7htp.webp', 'https://github.com/TheNefelin/cespedprochile-astro', 'https://www.cespedprochile.cl', TRUE),
-  ('Biblioteca Wallmapu (Angular)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781630179/project/xbkdbizilylywe5ehn40.webp', 'https://github.com/TheNefelin/biblioteca-wallmapu-angular', 'https://biblioteca-wallmapu-angular.vercel.app', TRUE),
-  ('Biblioteca Wallmapu (Python)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781635261/project/cdcjtuhieswghcqmbfv9.webp', 'https://github.com/TheNefelin/biblioteca-wallmapu-python', 'https://biblioteca-wallmapu-python.vercel.app/docs', TRUE),
-  ('Game Guides v2 (Astro)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1786989000/project/v05wxyqlpdrov1mnyxxk.webp', 'https://github.com/TheNefelin/game_guides_astro', 'https://game-guides-astro.vercel.app', TRUE),
-  ('Game Guides v2 (python)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1786989857/project/n4awikkjbkwdsdy59dcq.webp', 'https://github.com/TheNefelin/game_guides_python', 'https://game-guides-python.vercel.app/docs', TRUE),
-  ('Transportes Drakkar (Angular)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1794419767/project/mniomv7ajhtzqnzvfmzr.webp', 'https://github.com/TheNefelin/drakkar-angular', 'https://transportesdrakkar.cl', TRUE)
+INSERT INTO pf_projects (name, description, img_url, repo_url, app_url, is_enabled, sort) VALUES
+  ('Transbank POS Integration', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781630970/project/ii9arpgiiyck0zzgdblj.webp', 'https://github.com/TheNefelin/Transbank_POS_v1', NULL, TRUE, 1),
+  ('Arduino DHT Temperature Monitoring by Network', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781632839/project/yvhyxoa2p53m6x8apnev.webp', 'https://github.com/TheNefelin/DHT', NULL, TRUE, 2),
+  ('El Cubo v2.0 (Unity)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781630654/project/qflqe0ms4gzyaqycmvup.webp', NULL, NULL, TRUE, 3),
+  ('Bier Heart Page (VueJS)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781630362/project/jdnmojtuztwovegux8r2.webp', 'https://github.com/TheNefelin/BierHeart_Vue', 'https://www.bierheart.cl', TRUE, 4),
+  ('WebP Converter (.NET)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781633241/project/daczw3xvvplxqzjptq1v.webp', 'https://github.com/TheNefelin/WebPConverter_.NETCore', NULL, TRUE, 5),
+  ('Trueke (Android Maui)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781632070/project/xsrvdublh4z9nxviths6.webp', 'https://github.com/TheNefelin/Kambio_.NetCore', NULL, TRUE, 6),
+  ('Password Manager (Android Maui)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781631621/project/k5skudxso73kh4mg3g1h.webp', 'https://github.com/TheNefelin/PasswordManager_.NET10', NULL, TRUE, 7),
+  ('Guides for Games (NextJS)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781630298/project/wvffkwuvmi9xbqg0eqjh.webp', 'https://github.com/TheNefelin/game-guides-nextjs', NULL, TRUE, 8),
+  ('Portafolio v3.0 (Astro)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781629778/project/e05ymaji6ekbvfglxqfd.webp', 'https://github.com/TheNefelin/portfolio-astro', 'https://www.francisco-dev.cl', TRUE, 9),
+  ('WebApi for Projects (.NET)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781629813/project/ayfcf27njzaqlsrqk4ng.webp', 'https://github.com/TheNefelin/Projects_.NETCore', 'https://dragonra.bsite.net/index.html', TRUE, 10),
+  ('Navaja Suiza (Android Maui)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781632294/project/xowohirc0dm9kiuzsw0h.webp', 'https://github.com/TheNefelin/NavajaSuiza_.NET10', NULL, TRUE, 11),
+  ('CéspedPro Chile (Astro)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781630113/project/tdjqz0pbld4ykqqv7htp.webp', 'https://github.com/TheNefelin/cespedprochile-astro', 'https://www.cespedprochile.cl', TRUE, 12),
+  ('Biblioteca Wallmapu (Angular)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781630179/project/xbkdbizilylywe5ehn40.webp', 'https://github.com/TheNefelin/biblioteca-wallmapu-angular', 'https://biblioteca-wallmapu-angular.vercel.app', TRUE, 13),
+  ('Biblioteca Wallmapu (Python)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781635261/project/cdcjtuhieswghcqmbfv9.webp', 'https://github.com/TheNefelin/biblioteca-wallmapu-python', 'https://biblioteca-wallmapu-python.vercel.app/docs', TRUE, 14),
+  ('Game Guides v2 (Astro)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1786989000/project/v05wxyqlpdrov1mnyxxk.webp', 'https://github.com/TheNefelin/game_guides_astro', 'https://game-guides-astro.vercel.app', TRUE, 15),
+  ('Game Guides v2 (python)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1786989857/project/n4awikkjbkwdsdy59dcq.webp', 'https://github.com/TheNefelin/game_guides_python', 'https://game-guides-python.vercel.app/docs', TRUE, 16),
+  ('Transportes Drakkar (Angular)', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1794419767/project/mniomv7ajhtzqnzvfmzr.webp', 'https://github.com/TheNefelin/drakkar-angular', 'https://transportesdrakkar.cl', TRUE, 17)
 ON CONFLICT (name) DO NOTHING;
 
 -- Project - Language

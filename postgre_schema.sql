@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS pf_projects (
   repo_url VARCHAR(512),
   app_url VARCHAR(512),
   is_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  sort INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -93,6 +94,7 @@ CREATE INDEX IF NOT EXISTS ix_languages_name ON pf_languages(name);
 CREATE INDEX IF NOT EXISTS ix_technologies_name ON pf_technologies(name);
 CREATE INDEX IF NOT EXISTS ix_projects_name ON pf_projects(name);
 CREATE INDEX IF NOT EXISTS ix_projects_is_enabled ON pf_projects(is_enabled);
+CREATE INDEX IF NOT EXISTS ix_projects_sort ON pf_projects(sort, id_project);
 CREATE INDEX IF NOT EXISTS ix_pro_lang_id_project ON pf_pro_lang(id_project);
 CREATE INDEX IF NOT EXISTS ix_pro_lang_id_language ON pf_pro_lang(id_language);
 CREATE INDEX IF NOT EXISTS ix_pro_tech_id_project ON pf_pro_tech(id_project);

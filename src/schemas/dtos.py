@@ -61,6 +61,7 @@ class ProjectRequest(BaseModel):
   repo_url: str | None = None
   app_url: str | None = None
   is_enabled: bool = False
+  sort: int = 0
   language_ids: list[int] = []
   technology_ids: list[int] = []
 
@@ -73,6 +74,7 @@ class ProjectResponse(AppModel):
   repo_url: str | None = None
   app_url: str | None = None
   is_enabled: bool
+  sort: int
   created_at: datetime
   updated_at: datetime
   languages: list["LanguageResponse"] = []

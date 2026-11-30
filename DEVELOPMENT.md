@@ -45,6 +45,7 @@ API FastAPI por feature. Cada feature vive en `src/api/<feature>/` y expone `rou
 | Aceptado | Imágenes en Cloudinary; la BD guarda solo la URL. | Evita binarios en la base y simplifica el borrado idempotente. |
 | Aceptado | Auth con Google OAuth + JWT: access 15 min, refresh rotativo 1 día, revocación y detección de reuso en `user_sessions`. Roles `admin` y `user`. | Refresh rotativo limita el uso de un token robado. |
 | Aceptado | `google_service` valida `aud` y `email_verified`; acepta `id_token` o `access_token` opaco. | Token de otra app no crea sesión. |
+| Aceptado | `pf_projects.sort INTEGER NOT NULL DEFAULT 0`; listado público ordena por `sort ASC, name ASC`. | Control manual del orden del HOME sin re-insertar. |
 | Aceptado | `github_service` verifica access_token contra GitHub API. `apple_service` verifica identity token JWT contra Apple JWKS. 6 tests. GitHub activo, Apple inactivo ($99/año). | Sigue el patrón de google_service. |
 | Aceptado | Todos los recursos: solo `GET /` es público (`verify_api_key`); `GET /pagination`, `GET /{id}` y toda escritura exigen `require_admin`. | HOME consume `GET /` de project y `GET /detail` de url-grp. |
 | Aceptado | El rol `admin` se asigna manualmente en la BD; los usuarios nuevos reciben `user` por defecto. | Sin hacks de asignación automática. |
@@ -54,7 +55,7 @@ API FastAPI por feature. Cada feature vive en `src/api/<feature>/` y expone `rou
 ## Estado
 
 - API activa con los routers `language`, `technology`, `project`, `url`, `url-grp` y `auth` montados bajo `/api`.
-- 87 tests en `tests/` (62 originales + 25 de auth). Todos pasan.
+- 98 tests (1 fallo preexistente: apple inactivo; 1 error flaky por deadlock paralelo).
 - [ ] Confirmar si el error 400 de `POST /api/project` sigue vigente y cuál es su causa.
 
 ## Pendientes
