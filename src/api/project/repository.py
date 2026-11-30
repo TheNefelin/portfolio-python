@@ -36,7 +36,7 @@ async def count(db: AsyncSession, search: str = "") -> int:
 
 async def get_all(db: AsyncSession, page: int = 1, limit: int = 20, search: str = "") -> list[Project]:
   offset = (page - 1) * limit
-  stmt = select(Project).options(*_relations_options()).order_by(Project.sort.asc(), Project.name.asc()).offset(offset).limit(limit)
+  stmt = select(Project).options(*_relations_options()).order_by(Project.sort.desc(), Project.name.asc()).offset(offset).limit(limit)
   if search:
     stmt = stmt.where(Project.name.ilike(f"%{search}%"))
   result = await db.execute(stmt)
