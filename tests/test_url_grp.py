@@ -9,7 +9,7 @@ async def test_create_url_grp(client):
 async def test_create_url_grp_duplicate(client):
   await client.post("/api/url-grp/", json={"name": "Work"})
   response = await client.post("/api/url-grp/", json={"name": "Work"})
-  assert response.status_code == 400
+  assert response.status_code == 409
   assert "already exists" in response.json()["detail"]
 
 
@@ -58,7 +58,7 @@ async def test_update_url_grp_duplicate(client):
   await client.post("/api/url-grp/", json={"name": "Dev"})
   created = (await client.post("/api/url-grp/", json={"name": "Other"})).json()
   response = await client.put(f"/api/url-grp/{created['id_urlgrp']}", json={"name": "Dev"})
-  assert response.status_code == 400
+  assert response.status_code == 409
 
 
 async def test_delete_url_grp(client):

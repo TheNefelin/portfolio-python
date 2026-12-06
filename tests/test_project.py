@@ -21,7 +21,7 @@ async def test_create_project_duplicate(client):
     "language_ids": [],
     "technology_ids": [],
   })
-  assert response.status_code == 400
+  assert response.status_code == 409
   assert "already exists" in response.json()["detail"]
 
 
@@ -98,7 +98,7 @@ async def test_update_project_duplicate(client):
     "language_ids": [],
     "technology_ids": [],
   })
-  assert response.status_code == 400
+  assert response.status_code == 409
 
 
 async def test_delete_project(client):

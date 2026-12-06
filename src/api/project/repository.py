@@ -6,9 +6,17 @@ from src.models.models import Language, Project, Technology
 
 
 def _relations_options():
+  # load_only exige listar cada columna que el DTO serializa; si falta una,
+  # Pydantic dispara lazy IO fuera del greenlet (MissingGreenlet).
   return [
-    joinedload(Project.languages).load_only(Language.id_language, Language.name, Language.img_url, Language.is_enabled),
-    joinedload(Project.technologies).load_only(Technology.id_technology, Technology.name, Technology.img_url, Technology.is_enabled),
+    joinedload(Project.languages).load_only(
+      Language.id_language, Language.name, Language.img_url, Language.is_enabled,
+      Language.created_at, Language.updated_at,
+    ),
+    joinedload(Project.technologies).load_only(
+      Technology.id_technology, Technology.name, Technology.img_url, Technology.is_enabled,
+      Technology.created_at, Technology.updated_at,
+    ),
   ]
 
 

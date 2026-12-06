@@ -1,4 +1,4 @@
-from rfc9457 import BadRequestProblem, ConflictProblem, ForbiddenProblem, NotFoundProblem, Problem, UnauthorisedProblem
+from rfc9457 import ConflictProblem, ForbiddenProblem, NotFoundProblem, Problem, UnauthorisedProblem
 
 
 class AppError(Problem):
@@ -16,7 +16,7 @@ class NotFoundError(NotFoundProblem):
     self.message = self.detail
 
 
-class DuplicateNameError(BadRequestProblem):
+class DuplicateNameError(ConflictProblem):
   type_ = "duplicate-name"
   title = "Duplicate resource."
 

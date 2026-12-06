@@ -9,7 +9,7 @@ async def test_create_technology(client):
 async def test_create_technology_duplicate(client):
   await client.post("/api/technology/", json={"name": "React"})
   response = await client.post("/api/technology/", json={"name": "React"})
-  assert response.status_code == 400
+  assert response.status_code == 409
   assert "already exists" in response.json()["detail"]
 
 
@@ -58,7 +58,7 @@ async def test_update_technology_duplicate(client):
   await client.post("/api/technology/", json={"name": "Docker"})
   created = (await client.post("/api/technology/", json={"name": "Podman"})).json()
   response = await client.put(f"/api/technology/{created['id_technology']}", json={"name": "Docker"})
-  assert response.status_code == 400
+  assert response.status_code == 409
 
 
 async def test_delete_technology(client):

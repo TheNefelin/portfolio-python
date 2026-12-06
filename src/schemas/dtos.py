@@ -37,6 +37,8 @@ class LanguageResponse(AppModel):
   name: str
   img_url: str | None = None
   is_enabled: bool
+  created_at: datetime
+  updated_at: datetime
 
 
 # ── Technology ──────────────────────────────────────────
@@ -51,6 +53,8 @@ class TechnologyResponse(AppModel):
   name: str
   img_url: str | None = None
   is_enabled: bool
+  created_at: datetime
+  updated_at: datetime
 
 
 # ── Project ─────────────────────────────────────────────
@@ -92,6 +96,8 @@ class UrlGrpResponse(AppModel):
   id_urlgrp: int
   name: str
   is_enabled: bool
+  created_at: datetime
+  updated_at: datetime
 
 
 class UrlGrpDetailResponse(UrlGrpResponse):
@@ -113,6 +119,8 @@ class UrlResponse(AppModel):
   link: str
   is_enabled: bool
   id_urlgrp: int
+  created_at: datetime
+  updated_at: datetime
 
 
 class UrlDetailResponse(UrlResponse):

@@ -9,7 +9,7 @@ async def test_create_language(client):
 async def test_create_language_duplicate(client):
   await client.post("/api/language/", json={"name": "Java"})
   response = await client.post("/api/language/", json={"name": "Java"})
-  assert response.status_code == 400
+  assert response.status_code == 409
   assert "already exists" in response.json()["detail"]
 
 
@@ -61,7 +61,7 @@ async def test_update_language_duplicate(client):
   await client.post("/api/language/", json={"name": "Swift"})
   created = (await client.post("/api/language/", json={"name": "Objective-C"})).json()
   response = await client.put(f"/api/language/{created['id_language']}", json={"name": "Swift"})
-  assert response.status_code == 400
+  assert response.status_code == 409
   assert "already exists" in response.json()["detail"]
 
 

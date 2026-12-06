@@ -51,23 +51,22 @@ API FastAPI por feature. Cada feature vive en `src/api/<feature>/` y expone `rou
 | Aceptado | El rol `admin` se asigna manualmente en la BD; los usuarios nuevos reciben `user` por defecto. | Sin hacks de asignación automática. |
 | Aceptado | Tests con `pytest`; los casos `@pytest.mark.live` se excluyen por defecto. | Los tests base no dependen de servicios externos reales. |
 | Aceptado | Contrato de auth alineado: la API devuelve `{access_token, ...}` y el BFF (cookies HttpOnly) consume `access_token`. `/auth/me` devuelve `UserProfile`. | El BFF gestiona la sesión. |
+| Aceptado | Nombres duplicados responden 409 (`DuplicateNameError` extiende `ConflictProblem`). | Un duplicado es conflicto de estado, no un request inválido. |
 
 ## Estado
 
 - API activa con los routers `language`, `technology`, `project`, `url`, `url-grp` y `auth` montados bajo `/api`.
-- 98 tests (1 fallo preexistente: apple inactivo; 1 error flaky por deadlock paralelo).
-- [ ] Confirmar si el error 400 de `POST /api/project` sigue vigente y cuál es su causa.
+- 100 tests: 99 pasan; 1 fallo preexistente (`test_apple_valid_token`, Apple inactivo por costos).
 
 ## Pendientes
 
-- Ninguno de funcionalidad. GitHub y Apple implementados (Apple inactivo por costos). Error 400 diagnosticado (DuplicateNameError). Tests de auth: 25 tests, todos pasan.
+- Ninguno de funcionalidad. GitHub y Apple implementados (Apple inactivo por costos).
 
 ## Problemas conocidos
 
-- El error 400 de creación de `project`.
 - El contrato de auth está alineado con el front (cookies HttpOnly en el BFF).
 
 ## Deuda técnica
 
 - `live` depende de servicios externos reales; no se ejecuta en la suite por defecto.
-- `core/roles.py` documenta una validación del catálogo de roles al arrancar que no está implementada (no existe `core/startup.py`); el catálogo real está en la tabla `user_roles`.
+- `validate_roles` en `core/startup.py` se ejecuta en el lifespan; si falta un rol en `user_roles`, la app no arranca.

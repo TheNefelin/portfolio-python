@@ -28,7 +28,7 @@ async def test_create_url_duplicate(client):
     "link": "https://twitter.com",
     "id_urlgrp": grp["id_urlgrp"],
   })
-  assert response.status_code == 400
+  assert response.status_code == 409
   assert "already exists" in response.json()["detail"]
 
 
