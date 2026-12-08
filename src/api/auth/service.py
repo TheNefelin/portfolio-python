@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from ...core.config import settings
 from ...core.exceptions import ConflictError, ForbiddenError, NotFoundError, UnauthorizedError
-from ...core.logger import logger
+from ...core.logger import log_login_failure, logger
 from ...core.security import create_access_token, generate_refresh_token, get_password_hash, verify_password
 from ...models import User, UserIdentity
 from ...schemas.auth_dtos import UserLogin, UserProfile, UserRegister
@@ -30,15 +30,16 @@ class AuthService:
     user = await repo.get_by_email(credentials.email)
 
     if not user or not user.can_authenticate():
-      logger.warning("Login fallido: usuario no encontrado o inactivo — email=%s", credentials.email)
+      log_login_failure("user_not_found_or_inactive", credentials.email)
       raise UnauthorizedError("Invalid email or password")
 
     if not verify_password(credentials.password, user.password_hash):  # type: ignore
-      logger.warning("Login fallido: contraseña incorrecta — email=%s", credentials.email)
+      log_login_failure("invalid_password", credentials.email)
       raise UnauthorizedError("Invalid email or password")
 
     status = await UserStatusRepository(self.db).get_by_id(user.status_id)
     if status is None or status.name != "activo":
+      log_login_failure("account_disabled", credentials.email)
       raise ForbiddenError("Account is disabled")
 
     return await self._issue_tokens(user.id)
@@ -46,7 +47,7 @@ class AuthService:
   async def google_login(self, google_token: str) -> dict:
     info = await google_service.verify_google_token(google_token)
     if not info:
-      logger.warning("Google login fallido: token inválido")
+      log_login_failure("invalid_token", provider="google")
       raise UnauthorizedError("Invalid Google token")
 
     # Datos del perfil (nombre/imagen): source de verdad = userinfo; degradación suave si falla.
@@ -59,6 +60,7 @@ class AuthService:
     if provider is None:
       raise RuntimeError("Seed faltante: no existe el auth_provider 'google'")
     if not provider.is_active:
+      log_login_failure("provider_disabled", provider="google")
       raise ForbiddenError("Google login is disabled")
 
     # Find existing identity by (provider, provider_user_id)
@@ -109,18 +111,19 @@ class AuthService:
     # Intercambiar el code por un access token de GitHub
     access_token = await github_service.exchange_code_for_token(code)
     if not access_token:
-      logger.warning("GitHub login fallido: no se pudo obtener access token")
+      log_login_failure("code_exchange_failed", provider="github")
       raise UnauthorizedError("Invalid GitHub code")
 
     info = await github_service.verify_github_token(access_token)
     if not info:
-      logger.warning("GitHub login fallido: token inválido")
+      log_login_failure("invalid_token", provider="github")
       raise UnauthorizedError("Invalid GitHub token")
 
     provider = await AuthProviderRepository(self.db).get_by_name("github")
     if provider is None:
       raise RuntimeError("Seed faltante: no existe el auth_provider 'github'")
     if not provider.is_active:
+      log_login_failure("provider_disabled", provider="github")
       raise ForbiddenError("GitHub login is disabled")
 
     # Find existing identity by (provider, provider_user_id)
@@ -161,6 +164,7 @@ class AuthService:
       )
 
     if user is None or not user.can_authenticate():
+      log_login_failure("account_disabled", email=info.get("email"), provider="github")
       raise ForbiddenError("Account disabled")
 
     return await self._issue_tokens(user.id)
@@ -168,7 +172,7 @@ class AuthService:
   async def apple_login(self, apple_token: str, name: str | None = None, lastname: str | None = None) -> dict:
     info = await apple_service.verify_apple_token(apple_token)
     if not info:
-      logger.warning("Apple login fallido: token inválido")
+      log_login_failure("invalid_token", provider="apple")
       raise UnauthorizedError("Invalid Apple token")
 
     # Apple solo envía el nombre en el primer login (vía parámetro "user" del frontend)
@@ -179,6 +183,7 @@ class AuthService:
     if provider is None:
       raise RuntimeError("Seed faltante: no existe el auth_provider 'apple'")
     if not provider.is_active:
+      log_login_failure("provider_disabled", provider="apple")
       raise ForbiddenError("Apple login is disabled")
 
     # Find existing identity by (provider, provider_user_id)
@@ -218,6 +223,7 @@ class AuthService:
       )
 
     if user is None or not user.can_authenticate():
+      log_login_failure("account_disabled", email=info.get("email"), provider="apple")
       raise ForbiddenError("Account disabled")
 
     return await self._issue_tokens(user.id)

@@ -52,6 +52,7 @@ API FastAPI por feature. Cada feature vive en `src/api/<feature>/` y expone `rou
 | Aceptado | Tests con `pytest`; los casos `@pytest.mark.live` se excluyen por defecto. | Los tests base no dependen de servicios externos reales. |
 | Aceptado | Contrato de auth alineado: la API devuelve `{access_token, ...}` y el BFF (cookies HttpOnly) consume `access_token`. `/auth/me` devuelve `UserProfile`. | El BFF gestiona la sesión. |
 | Aceptado | Nombres duplicados responden 409 (`DuplicateNameError` extiende `ConflictProblem`). | Un duplicado es conflicto de estado, no un request inválido. |
+| Aceptado | Logins fallidos se auditan en el log como `event=login_failed` (proveedor, motivo, email; sin secretos). | Sin cambios de BD; Vercel captura stdout. |
 
 ## Estado
 
@@ -64,9 +65,9 @@ API FastAPI por feature. Cada feature vive en `src/api/<feature>/` y expone `rou
 
 ## Problemas conocidos
 
-- El contrato de auth está alineado con el front (cookies HttpOnly en el BFF).
+- `test_apple_valid_token` falla: Apple inactivo por costos.
 
 ## Deuda técnica
 
 - `live` depende de servicios externos reales; no se ejecuta en la suite por defecto.
-- `validate_roles` en `core/startup.py` se ejecuta en el lifespan; si falta un rol en `user_roles`, la app no arranca.
+- `validate_roles` (`core/startup.py`) valida los roles al arrancar; si falta uno, la app no arranca.

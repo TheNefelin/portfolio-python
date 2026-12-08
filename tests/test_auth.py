@@ -4,6 +4,7 @@ Covers registration, login, token refresh, logout, profile, Google login
 (with mocked Google service), API key enforcement and validation errors.
 """
 
+import logging
 import uuid
 from unittest.mock import AsyncMock, patch
 
@@ -191,6 +192,34 @@ async def test_login_wrong_password(auth_client):
 async def test_login_nonexistent_user(auth_client):
     resp = await _login(auth_client, {"email": "nobody@example.com", "password": "password123"})
     assert resp.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_login_wrong_password_logs_audit_event(auth_client, caplog):
+    caplog.set_level(logging.WARNING)
+    await _register(auth_client)
+    resp = await _login(auth_client, {"email": "test@example.com", "password": "wrongpassword"})
+    assert resp.status_code == 401
+
+    events = [r.props for r in caplog.records if getattr(r, "props", {}).get("event") == "login_failed"]
+    assert events
+    assert events[-1]["reason"] == "invalid_password"
+    assert events[-1]["provider"] == "local"
+    assert events[-1]["email"] == "test@example.com"
+    assert "wrongpassword" not in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_login_nonexistent_user_logs_audit_event(auth_client, caplog):
+    caplog.set_level(logging.WARNING)
+    resp = await _login(auth_client, {"email": "nobody@example.com", "password": "password123"})
+    assert resp.status_code == 401
+
+    events = [r.props for r in caplog.records if getattr(r, "props", {}).get("event") == "login_failed"]
+    assert events
+    assert events[-1]["reason"] == "user_not_found_or_inactive"
+    assert events[-1]["email"] == "nobody@example.com"
+    assert "password123" not in caplog.text
 
 
 # ---------------------------------------------------------------------------
