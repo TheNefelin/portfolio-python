@@ -58,7 +58,7 @@ INSERT INTO pf_projects (name, description, img_url, repo_url, app_url, is_enabl
   (E'WebP Converter (.NET)', NULL, E'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781633241/project/daczw3xvvplxqzjptq1v.webp', E'https://github.com/TheNefelin/WebPConverter_.NETCore', NULL, TRUE, 5, NULL, NULL, NULL, 2),
   (E'Password Manager (.NET Android)', E'Cross-platform secrets vault (.NET MAUI) with client-side encryption.\n\nProblem: most password managers decrypt on the server; a breach would expose every secret. Decryption must happen only on the user\'s device.', E'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781631621/project/k5skudxso73kh4mg3g1h.webp', E'https://github.com/TheNefelin/PasswordManager_.NET10', NULL, TRUE, 11, NULL, NULL, NULL, 2),
   (E'Biblioteca Wallmapu (Angular)', E'Library management frontend: catalog, loans, reservations and in-app notifications.\n\nProblem: inventory and loans were tracked by hand, with no online catalog and no budget for commercial solutions.', E'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781630179/project/xbkdbizilylywe5ehn40.webp', E'https://github.com/TheNefelin/biblioteca-wallmapu-angular', E'https://biblioteca-wallmapu-angular.vercel.app', TRUE, 13, NULL, NULL, NULL, 2),
-  (E'Portafolio (Angular)', E'Public portfolio site and admin dashboard, built with Angular 22 and SSR.\n\nProblem: presenting projects, stack and contact links without relying on static templates or third-party platforms, with content editable without redeploy and a site that is fast and SEO-friendly.', E'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781629778/project/e05ymaji6ekbvfglxqfd.webp', E'https://github.com/TheNefelin/portfolio-astro', E'https://www.francisco-dev.cl', TRUE, 9, NULL, NULL, NULL, 2),
+  (E'Portafolio (Angular)', E'Portfolio platform: public site and admin dashboard for projects, stack and links.\n\nProblem: presenting my work without depending on static templates or third-party platforms, with content editable without redeploy and a site that is fast and SEO-friendly.\n\nSolution:\n- Public site with Angular SSR and a prerendered home page.\n- Admin dashboard with CRUD for projects, languages, technologies, links and URL groups.\n- Session handled by a BFF with HttpOnly cookies, CSRF protection and rate limiting.\n- REST API in FastAPI with PostgreSQL, JWT rotation and image uploads to Cloudinary.\n\nStack:\n- Frontend: Angular 22 (SSR), TailwindCSS, DaisyUI\n- Backend: Python 3.12, FastAPI, SQLAlchemy 2 async\n- Database: PostgreSQL\n- Auth: JWT with refresh rotation, Google/GitHub OAuth, HttpOnly cookies via BFF\n- Images: Cloudinary', E'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781629778/project/e05ymaji6ekbvfglxqfd.webp', E'https://github.com/TheNefelin/portfolio-astro', E'https://www.francisco-dev.cl', TRUE, 9, 2026, E'Full-stack developer', E'~1 month + continuous improvement', 2),
   (E'Transportes Drakkar (Angular)', NULL, E'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1794419767/project/mniomv7ajhtzqnzvfmzr.webp', E'https://github.com/TheNefelin/drakkar-angular', E'https://transportesdrakkar.cl', TRUE, 18, NULL, NULL, NULL, 2),
   (E'Navaja Suiza (.NET Android)', NULL, E'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781632294/project/xowohirc0dm9kiuzsw0h.webp', E'https://github.com/TheNefelin/NavajaSuiza_.NET10', E'https://play.google.com/store/apps/details?id=com.nefelin.navajasuiza', TRUE, 17, NULL, NULL, NULL, 2),
   (E'Biblioteca Wallmapu (Python)', E'API for the Wallmapu digital library: catalog, loans, reservations and real-time notifications.\n\nProblem: manual inventory and loan tracking, no catalog accessible from outside the library, and no budget for commercial software.', E'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1796074590/project/s3wtqrtl5otjh2s5izjw.webp', E'https://github.com/TheNefelin/biblioteca-wallmapu-python', E'https://biblioteca-wallmapu-python.vercel.app/docs', TRUE, 14, NULL, NULL, NULL, 2),
@@ -162,6 +162,15 @@ WHERE (p.name, t.name) IN (
   (E'WebP Converter (.NET)', E'Visual Studio')
 )
 ON CONFLICT (id_project, id_technology) DO NOTHING;
+
+-- Project - Related (pares normalizados; la API consulta ambas direcciones)
+INSERT INTO pf_pro_related (id_project, id_related)
+SELECT LEAST(a.id_project, b.id_project), GREATEST(a.id_project, b.id_project)
+FROM pf_projects a CROSS JOIN pf_projects b
+WHERE (a.name, b.name) IN (
+  (E'Portafolio (Angular)', E'Portafolio (python)')
+)
+ON CONFLICT DO NOTHING;
 
 -- URL groups
 INSERT INTO pf_urlgrp (name, is_enabled) VALUES
