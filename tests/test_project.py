@@ -168,3 +168,58 @@ async def test_pagination(client):
 
   page2 = (await client.get("/api/project/pagination?page=3&limit=2")).json()
   assert len(page2["items"]) == 1
+
+async def test_get_project_statuses(client):
+  response = await client.get("/api/project/statuses")
+  assert response.status_code == 200
+  names = [s["name"] for s in response.json()]
+  assert "production" in names
+
+
+async def test_create_project_with_detail_fields(client):
+  statuses = (await client.get("/api/project/statuses")).json()
+  production = next(s for s in statuses if s["name"] == "production")
+
+  response = await client.post("/api/project/", json={
+    "name": "Detail",
+    "year": 2026,
+    "role": "Full-stack",
+    "duration": "~5 meses",
+    "project_status_id": production["id_project_status"],
+    "language_ids": [],
+    "technology_ids": [],
+  })
+  assert response.status_code == 201
+  data = response.json()
+  assert data["year"] == 2026
+  assert data["role"] == "Full-stack"
+  assert data["duration"] == "~5 meses"
+  assert data["project_status"]["name"] == "production"
+
+
+async def test_create_project_with_invalid_status(client):
+  response = await client.post("/api/project/", json={
+    "name": "Bad status",
+    "project_status_id": 9999,
+    "language_ids": [],
+    "technology_ids": [],
+  })
+  assert response.status_code == 404
+
+
+async def test_related_projects_are_symmetric(client):
+  a = (await client.post("/api/project/", json={"name": "Front", "language_ids": [], "technology_ids": []})).json()
+  b = (await client.post("/api/project/", json={"name": "Back", "language_ids": [], "technology_ids": []})).json()
+
+  response = await client.put(f"/api/project/{a['id_project']}", json={
+    "name": "Front",
+    "language_ids": [],
+    "technology_ids": [],
+    "related_ids": [b["id_project"]],
+  })
+  assert response.status_code == 200
+
+  detail_a = (await client.get(f"/api/project/{a['id_project']}")).json()
+  detail_b = (await client.get(f"/api/project/{b['id_project']}")).json()
+  assert [r["name"] for r in detail_a["related"]] == ["Back"]
+  assert [r["name"] for r in detail_b["related"]] == ["Front"]

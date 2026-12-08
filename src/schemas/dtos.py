@@ -59,15 +59,26 @@ class TechnologyResponse(AppModel):
 
 # ── Project ─────────────────────────────────────────────
 
+class ProjectStatusResponse(AppModel):
+  id_project_status: int
+  name: str
+  description: str | None = None
+
+
 class ProjectRequest(BaseModel):
   name: str = Field(min_length=1, max_length=100)
   description: str | None = None
   repo_url: str | None = None
   app_url: str | None = None
+  year: int | None = None
+  role: str | None = Field(default=None, max_length=100)
+  duration: str | None = Field(default=None, max_length=100)
+  project_status_id: int = 1
   is_enabled: bool = False
   sort: int = 0
   language_ids: list[int] = []
   technology_ids: list[int] = []
+  related_ids: list[int] = []
 
 
 class ProjectResponse(AppModel):
@@ -77,12 +88,26 @@ class ProjectResponse(AppModel):
   img_url: str | None = None
   repo_url: str | None = None
   app_url: str | None = None
+  year: int | None = None
+  role: str | None = None
+  duration: str | None = None
+  project_status: ProjectStatusResponse | None = None
   is_enabled: bool
   sort: int
   created_at: datetime
   updated_at: datetime
   languages: list["LanguageResponse"] = []
   technologies: list["TechnologyResponse"] = []
+
+
+class ProjectRelatedResponse(AppModel):
+  id_project: int
+  name: str
+  img_url: str | None = None
+
+
+class ProjectDetailResponse(ProjectResponse):
+  related: list[ProjectRelatedResponse] = []
 
 
 # ── UrlGrp ──────────────────────────────────────────────

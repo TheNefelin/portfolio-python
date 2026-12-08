@@ -47,27 +47,23 @@ API FastAPI por feature. Cada feature vive en `src/api/<feature>/` y expone `rou
 | Aceptado | `google_service` valida `aud` y `email_verified`; acepta `id_token` o `access_token` opaco. | Token de otra app no crea sesión. |
 | Aceptado | `pf_projects.sort INTEGER NOT NULL DEFAULT 0`; listado público ordena por `sort DESC, name ASC`. | Control manual del orden del HOME sin re-insertar. |
 | Aceptado | `github_service` verifica access_token contra GitHub API. `apple_service` verifica identity token JWT contra Apple JWKS. 6 tests. GitHub activo, Apple inactivo ($99/año). | Sigue el patrón de google_service. |
-| Aceptado | Todos los recursos: solo `GET /` es público (`verify_api_key`); `GET /pagination`, `GET /{id}` y toda escritura exigen `require_admin`. | HOME consume `GET /` de project y `GET /detail` de url-grp. |
+| Aceptado | Todos los recursos: solo `GET /` es público (`verify_api_key`); `GET /pagination`, `GET /{id}` y toda escritura exigen `require_admin`, salvo `GET /project/{id}` (detalle público). | HOME consume `GET /` de project y `GET /detail` de url-grp. |
 | Aceptado | El rol `admin` se asigna manualmente en la BD; los usuarios nuevos reciben `user` por defecto. | Sin hacks de asignación automática. |
 | Aceptado | Tests con `pytest`; los casos `@pytest.mark.live` se excluyen por defecto. | Los tests base no dependen de servicios externos reales. |
 | Aceptado | Contrato de auth alineado: la API devuelve `{access_token, ...}` y el BFF (cookies HttpOnly) consume `access_token`. `/auth/me` devuelve `UserProfile`. | El BFF gestiona la sesión. |
 | Aceptado | Nombres duplicados responden 409 (`DuplicateNameError` extiende `ConflictProblem`). | Un duplicado es conflicto de estado, no un request inválido. |
 | Aceptado | Logins fallidos se auditan en el log como `event=login_failed` (proveedor, motivo, email; sin secretos). | Sin cambios de BD; Vercel captura stdout. |
+| Aceptado | `pf_project_status` como catálogo y `pf_pro_related` N:N simétrica normalizada; `GET /project/statuses` y detalle con relacionados. | El combo sale de la API y el detalle enlaza front/back. |
 
 ## Estado
 
 - API activa con los routers `language`, `technology`, `project`, `url`, `url-grp` y `auth` montados bajo `/api`.
-- 100 tests: 99 pasan; 1 fallo preexistente (`test_apple_valid_token`, Apple inactivo por costos).
+- 107 tests: 106 pasan; 1 fallo preexistente (Apple inactivo por costos).
 
 ## Pendientes
 
 - Ninguno de funcionalidad. GitHub y Apple implementados (Apple inactivo por costos).
 
-## Problemas conocidos
-
-- `test_apple_valid_token` falla: Apple inactivo por costos.
-
 ## Deuda técnica
 
 - `live` depende de servicios externos reales; no se ejecuta en la suite por defecto.
-- `validate_roles` (`core/startup.py`) valida los roles al arrancar; si falta uno, la app no arranca.

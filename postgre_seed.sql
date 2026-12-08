@@ -39,6 +39,14 @@ INSERT INTO pf_technologies (name, img_url, is_enabled) VALUES
   ('DaisyUI', 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781719264/technology/rc22nnoa0s2ktj1nd5ld.webp', TRUE)
 ON CONFLICT (name) DO NOTHING;
 
+-- Project statuses (ciclo de vida; is_enabled es otra cosa)
+INSERT INTO pf_project_status (id_project_status, name, description) VALUES
+  (1, 'development', 'En desarrollo'),
+  (2, 'production', 'En producción'),
+  (3, 'redesign', 'En rediseño'),
+  (4, 'archived', 'Archivado')
+ON CONFLICT (name) DO NOTHING;
+
 -- Projects
 INSERT INTO pf_projects (name, description, img_url, repo_url, app_url, is_enabled, sort) VALUES
   ('Transbank POS Integration', NULL, 'https://res.cloudinary.com/dsvkbe0mc/image/upload/v1781630970/project/ii9arpgiiyck0zzgdblj.webp', 'https://github.com/TheNefelin/Transbank_POS_v1', NULL, TRUE, 1),
@@ -260,6 +268,7 @@ ON CONFLICT (name) DO NOTHING;
 
 -- Sequences
 SELECT setval('pf_projects_id_project_seq', (SELECT COALESCE(MAX(id_project), 0) FROM pf_projects));
+SELECT setval('pf_project_status_id_project_status_seq', (SELECT COALESCE(MAX(id_project_status), 0) FROM pf_project_status));
 SELECT setval('pf_languages_id_language_seq', (SELECT COALESCE(MAX(id_language), 0) FROM pf_languages));
 SELECT setval('pf_technologies_id_technology_seq', (SELECT COALESCE(MAX(id_technology), 0) FROM pf_technologies));
 SELECT setval('pf_urlgrp_id_urlgrp_seq', (SELECT COALESCE(MAX(id_urlgrp), 0) FROM pf_urlgrp));

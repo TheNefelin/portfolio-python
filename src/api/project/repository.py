@@ -1,14 +1,15 @@
-from sqlalchemy import func, select
+from sqlalchemy import delete as sql_delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
-from src.models.models import Language, Project, Technology
+from src.models.models import Language, Project, ProjectRelated, ProjectStatus, Technology
 
 
 def _relations_options():
   # load_only exige listar cada columna que el DTO serializa; si falta una,
   # Pydantic dispara lazy IO fuera del greenlet (MissingGreenlet).
   return [
+    joinedload(Project.project_status),
     joinedload(Project.languages).load_only(
       Language.id_language, Language.name, Language.img_url, Language.is_enabled,
       Language.created_at, Language.updated_at,
@@ -65,23 +66,62 @@ async def exists_by_name(db: AsyncSession, name: str, exclude_id: int | None = N
   return result.scalar_one_or_none() is not None
 
 
-async def create(db: AsyncSession, data: dict, language_ids: list[int], technology_ids: list[int]) -> Project:
+async def get_all_statuses(db: AsyncSession) -> list[ProjectStatus]:
+  result = await db.execute(select(ProjectStatus).order_by(ProjectStatus.name.asc()))
+  return list(result.scalars().all())
+
+
+async def get_related(db: AsyncSession, id_project: int) -> list[Project]:
+  """Proyectos relacionados en cualquier dirección (la relación es simétrica)."""
+  pairs = (await db.execute(
+    select(ProjectRelated).where(
+      or_(ProjectRelated.id_project == id_project, ProjectRelated.id_related == id_project)
+    )
+  )).scalars().all()
+
+  related_ids = [p.id_related if p.id_project == id_project else p.id_project for p in pairs]
+  if not related_ids:
+    return []
+
+  result = await db.execute(
+    select(Project).where(Project.id_project.in_(related_ids)).order_by(Project.name.asc())
+  )
+  return list(result.scalars().all())
+
+
+async def set_related(db: AsyncSession, id_project: int, related_ids: list[int]) -> None:
+  """Reemplaza las relaciones del proyecto guardando cada par normalizado."""
+  await db.execute(
+    sql_delete(ProjectRelated).where(
+      or_(ProjectRelated.id_project == id_project, ProjectRelated.id_related == id_project)
+    )
+  )
+
+  pairs = {(min(id_project, rid), max(id_project, rid)) for rid in related_ids if rid != id_project}
+  db.add_all([ProjectRelated(id_project=a, id_related=b) for a, b in sorted(pairs)])
+
+
+async def create(db: AsyncSession, data: dict, language_ids: list[int], technology_ids: list[int], related_ids: list[int] | None = None) -> Project:
   entity = Project(**data)
   entity.languages = await _resolve_languages(db, language_ids)
   entity.technologies = await _resolve_technologies(db, technology_ids)
   db.add(entity)
   await db.flush()
   project_id = entity.id_project
+  if related_ids is not None:
+    await set_related(db, project_id, related_ids)
   await db.commit()
   return await get_by_id(db, project_id)
 
 
-async def update(db: AsyncSession, entity: Project, data: dict, language_ids: list[int], technology_ids: list[int]) -> Project:
+async def update(db: AsyncSession, entity: Project, data: dict, language_ids: list[int], technology_ids: list[int], related_ids: list[int] | None = None) -> Project:
   for key, value in data.items():
     setattr(entity, key, value)
   entity.languages = await _resolve_languages(db, language_ids)
   entity.technologies = await _resolve_technologies(db, technology_ids)
   project_id = entity.id_project
+  if related_ids is not None:
+    await set_related(db, project_id, related_ids)
   await db.commit()
   return await get_by_id(db, project_id)
 
