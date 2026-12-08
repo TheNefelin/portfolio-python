@@ -27,7 +27,7 @@ async def get_all(db: AsyncSession = Depends(get_db)):
   return result.items
 
 
-@router.get("/{id}", response_model=dtos.ProjectResponse, status_code=HTTP_200_OK, dependencies=[Depends(require_admin)])
+@router.get("/{id}", response_model=dtos.ProjectResponse, status_code=HTTP_200_OK)
 async def get_by_id(id: int, db: AsyncSession = Depends(get_db)):
   return await service.get_by_id(db, id)
 

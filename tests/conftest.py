@@ -89,6 +89,23 @@ def _reset_rate_limiter():
 
 
 @pytest.fixture
+async def public_client(db):
+    """Client con API key válida pero SIN usuario: para endpoints públicos."""
+
+    async def override_get_db():
+        yield db
+
+    async def override_verify_api_key():
+        return True
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[verify_api_key] = override_verify_api_key
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        yield ac
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
 async def client(db):
     async def override_get_db():
         yield db

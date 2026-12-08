@@ -58,6 +58,20 @@ async def test_get_project_by_id_not_found(client):
   assert response.status_code == 404
 
 
+async def test_get_project_by_id_is_public(public_client, db):
+  from src.models.models import Project
+
+  project = Project(name="Public")
+  db.add(project)
+  await db.commit()
+  await db.refresh(project)
+
+  response = await public_client.get(f"/api/project/{project.id_project}")
+
+  assert response.status_code == 200
+  assert response.json()["name"] == "Public"
+
+
 async def test_update_project(client):
   created = (await client.post("/api/project/", json={
     "name": "Old",
