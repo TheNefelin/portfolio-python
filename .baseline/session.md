@@ -4,32 +4,32 @@
 
 ## Tarea activa
 
-En curso: feature de detalle de proyecto (estado, ficha y relacionados). Backend y form del admin listos; falta render en la detail.
+Cerrada: semilla enriquecida con los PF_*.md y estados capitalizados. Commit pendiente del usuario.
 
 ## Último avance comprobado
 
-- Backend: `pf_project_status` (catálogo), `pf_pro_related` (N:N simétrica normalizada), campos `year/role/duration/project_status_id`; `GET /project/statuses` y `GET /project/{id}` → `ProjectDetailResponse` con relacionados. Create/update sincronizan relacionados y validan referencias.
-- Front: modelos `ProjectStatusModel`, `ProjectDetailModel`, `RelatedProjectModel`; `ProjectService.getStatuses()`; form del admin con año, rol, duración, estado y multi-select de relacionados.
-- Detail: no la toqué; el usuario la está diseñando.
+- Descripciones completas (Problem / Solution / Stack) en inglés para los 8 proyectos con case study: Portafolio (Angular/python), Game Guides (Astro/python), Wallmapu (Angular/Python), Password Manager (.NET Android/WebApi).
+- Relaciones front/back cargadas en `pf_pro_related`: 4 pares normalizados y simétricos.
+- Estados del catálogo capitalizados: `Development`, `Production`, `Redesign`, `Archived` (con descripción en inglés).
+- Año, rol y duración tomados de los PF en esos 8 proyectos.
 
 ## Archivos tocados
 
-- portfolio-python: src/models/models.py, src/schemas/dtos.py, src/api/project/{routes,service,repository}.py, tests/{conftest,test_project}.py, postgre_{schema,seed}.sql, DEVELOPMENT.md
-- portfolio-angular: src/app/features/project/{models/project-model.ts,services/project-service.ts,components/project-form-component/*,pages/project-form-page/*}
-- .baseline/session.md (ambos proyectos)
+- postgre_seed.sql
+- tests/conftest.py, tests/test_project.py
+- portfolio-angular: project-form-component.html (opción del select)
+- DEVELOPMENT.md, .baseline/session.md
 
 ## Pruebas ejecutadas y resultado real
 
-- pytest (portfolio-python): 107 tests, 106 pasan. Fallo preexistente: Apple inactivo.
+- pytest: 107 tests, 106 pasan (fallo preexistente de Apple inactivo).
 - pnpm lint: limpio. pnpm build: OK. pnpm test --watch=false: 61 archivos, 105/105.
-- En vivo: `/ssr-api/project/statuses` devuelve los 4 estados; `/ssr-api/project/6` devuelve `project_status` y `related`.
-- `repopulate_db.py --test` aplicó el schema nuevo en la BD local (que es la de testing).
+- API: estados capitalizados y los 4 pares de relacionados verificados en ambas direcciones.
 
 ## Bloqueos
 
-- No hay sesión admin para probar el form en navegador.
+- Ninguno.
 
 ## Siguiente paso
 
-- Render de la ficha (año, rol, duración, estado) y de los relacionados en la detail, cuando el usuario termine su diseño.
-- Cargar las descripciones del `PROJECT_DESCRIPTIONS.txt`.
+- Aplicar en producción (solo el usuario): UPDATE de nombres de estado, descripciones y relaciones desde el admin o SQL.

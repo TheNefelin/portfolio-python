@@ -85,7 +85,7 @@ async def _seed_auth(session: AsyncSession):
 
 async def _seed_project_status(session: AsyncSession):
     from sqlalchemy import select
-    for name, desc in [("development", "En desarrollo"), ("production", "En producción"), ("redesign", "En rediseño"), ("archived", "Archivado")]:
+    for name, desc in [("Development", "In development"), ("Production", "In production"), ("Redesign", "In redesign"), ("Archived", "Archived")]:
         existing = (await session.execute(select(ProjectStatus).where(ProjectStatus.name == name))).scalar_one_or_none()
         if existing is None:
             session.add(ProjectStatus(name=name, description=desc))

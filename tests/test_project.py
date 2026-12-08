@@ -173,12 +173,12 @@ async def test_get_project_statuses(client):
   response = await client.get("/api/project/statuses")
   assert response.status_code == 200
   names = [s["name"] for s in response.json()]
-  assert "production" in names
+  assert "Production" in names
 
 
 async def test_create_project_with_detail_fields(client):
   statuses = (await client.get("/api/project/statuses")).json()
-  production = next(s for s in statuses if s["name"] == "production")
+  production = next(s for s in statuses if s["name"] == "Production")
 
   response = await client.post("/api/project/", json={
     "name": "Detail",
@@ -194,7 +194,7 @@ async def test_create_project_with_detail_fields(client):
   assert data["year"] == 2026
   assert data["role"] == "Full-stack"
   assert data["duration"] == "~5 meses"
-  assert data["project_status"]["name"] == "production"
+  assert data["project_status"]["name"] == "Production"
 
 
 async def test_create_project_with_invalid_status(client):
